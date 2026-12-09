@@ -75,7 +75,7 @@
         <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400"></div>
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium mb-3">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          Customer Research &bull; 3–4 mins
+          Customer Research &bull; ~2 mins
         </div>
         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2.5">
           Fresh Vegetable Shopping &amp; Delivery Survey
@@ -95,7 +95,7 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="answeredCountPill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">0 Answered</span>
             <span id="skippedCountPill" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">0 Skipped</span>
-            <span id="unansweredCountPill" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">33 Unanswered</span>
+            <span id="unansweredCountPill" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">22 Unanswered</span>
             <span id="progressPercent" class="text-emerald-700 font-semibold ml-1">0%</span>
           </div>
         </div>
@@ -299,8 +299,8 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwD_rIFneFTmUyUGMUW2wHQTz3UeQ6aEiXrbJyevbBmNsWZziNXn0Fro_ckd7Fi4ul7iw/exec";
 
     /**
-     * Survey Schema: 6 Sections, 33 Questions
-     * Each question includes its exact Google Apps Script payload key (`sheetKey`).
+     * Survey Schema: 6 Sections, 22 Questions
+     * Backward-compatible `sheetKey` mappings match the existing deployed Apps Script headers.
      */
     const SURVEY_SECTIONS = [
       {
@@ -323,8 +323,7 @@
             number: 2,
             label: 'Phone / WhatsApp Number',
             type: 'tel',
-            helper: 'Optional, for early access or follow-up',
-            placeholder: 'e.g., +91 98765 43210',
+            placeholder: 'Optional, for early access or follow-up',
           },
           {
             id: 'q3',
@@ -332,7 +331,7 @@
             number: 3,
             label: 'Email Address',
             type: 'email',
-            placeholder: 'e.g., name@example.com',
+            placeholder: 'Optional',
           },
           {
             id: 'q4',
@@ -358,20 +357,6 @@
             type: 'radio',
             options: ['Living alone (1)', '2–3 members', '4–5 members', '6+ members'],
           },
-          {
-            id: 'q7',
-            sheetKey: 'Q7_Primary_Buyer',
-            number: 7,
-            label: 'Who primarily buys groceries/vegetables in your household?',
-            type: 'radio',
-            options: [
-              'Myself',
-              'Spouse / Partner',
-              'Parents',
-              'Shared responsibility',
-              'Domestic help / Cook',
-            ],
-          },
         ],
       },
       {
@@ -381,25 +366,25 @@
         description: 'Understanding your kitchen routine helps us time deliveries right.',
         questions: [
           {
-            id: 'q8',
+            id: 'q7',
             sheetKey: 'Q8_Morning_Prep',
-            number: 8,
+            number: 7,
             label: 'What time do you start preparing food in the morning?',
             type: 'radio',
             options: ['Before 5:30 AM', '5:30 AM – 6:30 AM', '6:30 AM – 8:00 AM', 'After 8:00 AM'],
           },
           {
-            id: 'q9',
+            id: 'q8',
             sheetKey: 'Q9_Dinner_Planning',
-            number: 9,
+            number: 8,
             label: "When do you finish dinner and plan the next day's meals?",
             type: 'text',
             placeholder: 'e.g., Dinner at 9:00 PM, meal planning at 9:30 PM',
           },
           {
-            id: 'q10',
+            id: 'q9',
             sheetKey: 'Q10_Delivery_Slot',
-            number: 10,
+            number: 9,
             label: 'What is your preferred delivery time slot for fresh vegetables?',
             type: 'radio',
             options: [
@@ -409,38 +394,18 @@
               'Evening (5:00 PM – 9:00 PM)',
             ],
           },
-          {
-            id: 'q11',
-            sheetKey: 'Q11_Night_Before_Order',
-            number: 11,
-            label: 'If you plan meals at night, would you order the night before for an early morning delivery?',
-            type: 'radio',
-            options: [
-              'Yes, definitely',
-              'Maybe, depending on freshness',
-              'No, I prefer ordering the same day',
-            ],
-          },
-          {
-            id: 'q12',
-            sheetKey: 'Q12_Subscription',
-            number: 12,
-            label: 'Would you use a weekly subscription or auto-reorder for staple vegetables?',
-            type: 'radio',
-            options: ['Yes', 'Maybe', 'No'],
-          },
         ],
       },
       {
         id: 'sec3',
         shortTitle: 'Buying Habits',
         title: 'Section 3: Buying Habits & Budget',
-        description: 'Share how often you shop, what you buy, and your typical budget.',
+        description: 'Share how often you shop and your typical budget.',
         questions: [
           {
-            id: 'q13',
+            id: 'q10',
             sheetKey: 'Q13_Current_Buying',
-            number: 13,
+            number: 10,
             label: 'How do you currently prefer to buy vegetables?',
             type: 'radio',
             options: [
@@ -451,60 +416,25 @@
             ],
           },
           {
-            id: 'q14',
+            id: 'q11',
             sheetKey: 'Q14_Frequency',
-            number: 14,
+            number: 11,
             label: 'How often do you buy vegetables?',
             type: 'radio',
             options: ['Daily', 'Twice a week', 'Once a week', 'Every 10–15 days'],
           },
           {
-            id: 'q15',
+            id: 'q12',
             sheetKey: 'Q15_Spend',
-            number: 15,
+            number: 12,
             label: 'How much do you typically spend per vegetable order?',
             type: 'radio',
             options: ['Under ₹200', '₹200 – ₹500', '₹500 – ₹1,000', 'Above ₹1,000'],
           },
           {
-            id: 'q16',
-            sheetKey: 'Q16_Frequent_Items',
-            number: 16,
-            label: 'Which items do you buy most frequently?',
-            type: 'checkbox',
-            helper: 'Select all that apply',
-            options: [
-              'Everyday staples (onion, tomato, potato)',
-              'Leafy greens (spinach, coriander, curry leaves)',
-              'Seasonal vegetables',
-              'Fresh fruits',
-              'Cut/peeled ready-to-cook vegetables',
-            ],
-          },
-          {
-            id: 'q17',
-            sheetKey: 'Q17_Quantity_Pref',
-            number: 17,
-            label: 'How do you prefer selecting quantities?',
-            type: 'radio',
-            options: ['Fixed packs (250g, 500g, 1kg)', 'Custom weight / piece count'],
-          },
-          {
-            id: 'q18',
-            sheetKey: 'Q18_Bundling',
-            number: 18,
-            label: 'Do you prefer ordering vegetables alone or bundled with other groceries?',
-            type: 'radio',
-            options: [
-              'Vegetables only',
-              'Vegetables + fruits',
-              'All daily groceries (milk, dairy, staples) together',
-            ],
-          },
-          {
-            id: 'q19',
+            id: 'q13',
             sheetKey: 'Q19_Max_Delivery_Fee',
-            number: 19,
+            number: 13,
             label: 'What is the maximum delivery fee you are comfortable paying for a ₹200–₹1,000 order?',
             type: 'radio',
             options: [
@@ -523,10 +453,10 @@
         description: 'Tell us what matters most to you when it comes to freshness and quality.',
         questions: [
           {
-            id: 'q20',
+            id: 'q14',
             sheetKey: 'Q20_Personal_Health',
-            number: 20,
-            label: 'How often do you actively consider your personal health when choosing food?',
+            number: 14,
+            label: "How often do you consider your personal and family's health when choosing food and produce?",
             type: 'radio',
             options: [
               'Multiple times a day (every meal)',
@@ -536,22 +466,9 @@
             ],
           },
           {
-            id: 'q21',
-            sheetKey: 'Q21_Family_Health',
-            number: 21,
-            label: "How frequently do you consider your family's health when buying produce?",
-            type: 'radio',
-            options: [
-              'Same as personal health (every meal)',
-              'Daily',
-              'Occasionally',
-              'Not applicable (living alone)',
-            ],
-          },
-          {
-            id: 'q22',
+            id: 'q15',
             sheetKey: 'Q22_Biggest_Concerns',
-            number: 22,
+            number: 15,
             label: 'What is your biggest concern when buying vegetables online?',
             type: 'checkbox',
             maxSelect: 2,
@@ -565,49 +482,25 @@
             ],
           },
           {
-            id: 'q23',
-            sheetKey: 'Q23_Organic_Importance',
-            number: 23,
-            label: 'How important is it to know if produce is organic, pesticide-free, or locally sourced?',
-            type: 'scale',
-            min: 1,
-            max: 5,
-            minLabel: '1 = Not important',
-            maxLabel: '5 = Very important',
-          },
-          {
-            id: 'q24',
+            id: 'q16',
             sheetKey: 'Q24_Pay_More_Fresh',
-            number: 24,
+            number: 16,
             label: 'Would you pay 10–15% more for guaranteed farm-fresh or chemical-free produce?',
             type: 'radio',
             options: ['Yes', 'Only for specific items (e.g., leafy greens)', 'No'],
-          },
-          {
-            id: 'q25',
-            sheetKey: 'Q25_Damaged_Resolution',
-            number: 25,
-            label: 'If you receive damaged or stale items, what resolution do you expect?',
-            type: 'radio',
-            options: [
-              'Instant refund to UPI / bank',
-              'Immediate free replacement',
-              'Free replacement with next order',
-              'In-app wallet credit',
-            ],
           },
         ],
       },
       {
         id: 'sec5',
-        shortTitle: 'App & Payments',
-        title: 'Section 5: App Experience & Payments',
+        shortTitle: 'App & Feedback',
+        title: 'Section 5: App Experience & Feedback',
         description: 'Help us design a clean, effortless ordering experience.',
         questions: [
           {
-            id: 'q26',
+            id: 'q17',
             sheetKey: 'Q26_UI_Style',
-            number: 26,
+            number: 17,
             label: 'Which app interface style do you prefer?',
             type: 'radio',
             options: [
@@ -616,51 +509,25 @@
             ],
           },
           {
-            id: 'q27',
-            sheetKey: 'Q27_Payment_Method',
-            number: 27,
-            label: 'Which payment method do you prefer most?',
-            type: 'radio',
-            options: [
-              'UPI (GPay, PhonePe, Paytm)',
-              'In-app wallet recharge',
-              'Cash on Delivery (COD)',
-              'Debit / Credit Card',
-            ],
-          },
-          {
-            id: 'q28',
-            sheetKey: 'Q28_Top_Feature',
-            number: 28,
-            label: 'What is the #1 feature you need in a minimalist vegetable shopping app?',
-            type: 'radio',
-            options: [
-              'One-tap "Buy Again" from past orders',
-              'Fast search & categories',
-              'Scheduled morning delivery',
-              'Quick 2-step UPI checkout',
-            ],
-          },
-          {
-            id: 'q29',
+            id: 'q18',
             sheetKey: 'Q29_Updates_Channel',
-            number: 29,
+            number: 18,
             label: 'How do you prefer to receive order and delivery updates?',
             type: 'radio',
             options: ['WhatsApp', 'In-app push notifications', 'SMS'],
           },
           {
-            id: 'q30',
+            id: 'q19',
             sheetKey: 'Q30_Frustrations',
-            number: 30,
+            number: 19,
             label: 'What frustrates you most about existing grocery/vegetable delivery apps?',
             type: 'textarea',
             placeholder: 'Share any pain points or frustrations...',
           },
           {
-            id: 'q31',
+            id: 'q20',
             sheetKey: 'Q31_Suggestions',
-            number: 31,
+            number: 20,
             label: 'Any other suggestions or features you would love to see?',
             type: 'textarea',
             placeholder: 'Any ideas or wishes for the ideal vegetable app...',
@@ -670,21 +537,21 @@
       {
         id: 'sec6',
         shortTitle: 'Your Experience',
-        title: 'Section 6: Your Experience (Open-Ended)',
+        title: 'Section 6: Your Experience',
         description: 'In your own words, tell us about your real-world vegetable shopping experience.',
         questions: [
           {
-            id: 'q32',
+            id: 'q21',
             sheetKey: 'Q32_Last_Purchase_Story',
-            number: 32,
+            number: 21,
             label: 'Describe the last time you bought vegetables, from deciding what to get to bringing them into your kitchen.',
             type: 'textarea',
             placeholder: 'Walk us through what happened in your own words...',
           },
           {
-            id: 'q33',
+            id: 'q22',
             sheetKey: 'Q33_Wish_Was_Different',
-            number: 33,
+            number: 22,
             label: 'When you think about how you currently get vegetables for your household, what part of the experience do you wish was different?',
             type: 'textarea',
             placeholder: 'Share anything you would change about your current routine...',
@@ -694,7 +561,7 @@
     ];
 
     const ALL_QUESTIONS = SURVEY_SECTIONS.flatMap((s) => s.questions);
-    const DRAFT_STORAGE_KEY = 'fresh_veg_survey_draft_v3';
+    const DRAFT_STORAGE_KEY = 'fresh_veg_survey_draft_v4';
     const RESPONSES_STORAGE_KEY = 'fresh_veg_survey_responses_v3';
 
     // Application State
@@ -821,6 +688,8 @@
           payload[q.sheetKey] = strVal !== '' ? strVal : 'Skipped';
         }
       });
+      // Mirror merged health question (Q14) into both personal & family health columns
+      payload['Q21_Family_Health'] = payload['Q20_Personal_Health'];
       return payload;
     }
 
