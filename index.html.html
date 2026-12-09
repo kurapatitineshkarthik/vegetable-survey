@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Vegetable Shopping &amp; Delivery Survey</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#F6FAF7] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-emerald-100/80">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Leaf Icon -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4.5 0-8-3.5-8-8 0-5.5 6-10 15-10 0 9-4.5 18-7 18z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-5 2-9 6-12" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <span class="font-semibold text-slate-900 text-sm sm:text-base tracking-tight block truncate">FreshProduce Survey</span>
+          <span id="draftStatusBadge" class="text-[11px] text-emerald-600 font-medium hidden sm:inline-block">Draft auto-saved</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: View Mode Toggle + Saved Responses Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="toggleViewModeBtn"
+          type="button"
+          class="text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+          title="Switch between step-by-step and all sections view"
+        >
+          All Sections
+        </button>
+        <button
+          id="openResponsesBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 transition-colors"
+        >
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Saved (<span id="savedCountBadge">0</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- Survey View Wrapper -->
+    <div id="surveyView">
+      <!-- Hero / Title Card -->
+      <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6 sm:p-8 mb-6 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400"></div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium mb-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Customer Research &bull; 3–4 mins
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-2.5">
+          Fresh Vegetable Shopping &amp; Delivery Survey
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Help us understand your daily meal routine and vegetable shopping habits so we can build a faster, fresher, and simpler ordering experience.
+        </p>
+        <p class="mt-4 text-xs text-emerald-700 bg-emerald-50/80 border border-emerald-100 rounded-xl px-3.5 py-2 inline-block font-medium">
+          All questions are optional &mdash; answer what you like and freely move to any section or submit anytime.
+        </p>
+      </div>
+
+      <!-- Progress Bar & Section Stepper -->
+      <div id="stepperContainer" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-2">
+          <span id="progressLabel">Section 1 of 6</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="answeredCountPill" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">0 Answered</span>
+            <span id="skippedCountPill" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">0 Skipped</span>
+            <span id="unansweredCountPill" class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">33 Unanswered</span>
+            <span id="progressPercent" class="text-emerald-700 font-semibold ml-1">0%</span>
+          </div>
+        </div>
+        <!-- Dual-Segment Progress Track (Answered + Skipped) -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4 flex">
+          <div id="progressBarAnswered" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+          <div id="progressBarSkipped" class="h-full bg-slate-300 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <!-- Clickable Section Pills -->
+        <div id="sectionPills" class="flex items-center gap-2 overflow-x-auto pb-1">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Form Element -->
+      <form id="surveyForm" novalidate class="space-y-6">
+        <div id="sectionsMount" class="space-y-6">
+          <!-- Dynamically populated sections & questions -->
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div id="formNavBar" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="prevBtn"
+            type="button"
+            class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            &larr; Previous
+          </button>
+
+          <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+            <button
+              id="clearDraftBtn"
+              type="button"
+              class="text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors px-2.5 py-2 rounded-lg"
+            >
+              Clear Draft
+            </button>
+            <button
+              id="footerSkipSectionBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-medium text-sm hover:bg-slate-100 hover:text-slate-900 transition-colors"
+            >
+              Skip this section
+            </button>
+            <button
+              id="nextBtn"
+              type="button"
+              class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-medium text-sm hover:bg-emerald-700 shadow-sm transition-colors"
+            >
+              Next Section &rarr;
+            </button>
+            <button
+              id="submitBtn"
+              type="submit"
+              class="hidden inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span id="submitBtnText">Submit Survey</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Confirmation / Summary View (Hidden until submitted) -->
+    <div id="confirmationView" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-6 sm:p-8 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Thank you for your response!</h2>
+
+        <!-- Google Sheets Sync Status Badge -->
+        <div id="syncStatusContainer" class="flex justify-center mb-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto mb-5">
+          Your answers have been recorded. You can copy or download a personal copy of your responses below.
+        </p>
+
+        <!-- Summary Stats Pills -->
+        <div id="summaryStatsRow" class="flex flex-wrap items-center justify-center gap-2 mb-6">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            id="copySummaryBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors shadow-sm"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copy Summary
+          </button>
+          <button
+            id="downloadJsonBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
+          >
+            Download JSON
+          </button>
+          <button
+            id="downloadCsvBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
+          >
+            Download CSV
+          </button>
+          <button
+            id="submitAnotherBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium hover:bg-emerald-100 transition-colors"
+          >
+            Submit Another Response
+          </button>
+        </div>
+      </div>
+
+      <!-- Formatted Summary Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+          <h3 class="text-lg font-semibold text-slate-900">Response Summary</h3>
+          <span id="summaryTimestamp" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="summaryContent" class="space-y-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Saved Responses Modal -->
+  <div id="responsesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-slate-900">Saved Responses</h3>
+          <p class="text-xs text-slate-500">Local browser backup &bull; synced to Google Sheets on submit</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Toolbar -->
+      <div class="px-6 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span id="modalCountText" class="text-xs font-medium text-slate-600">0 responses collected</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="exportAllCsvBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Export CSV
+          </button>
+          <button
+            id="exportAllJsonBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Export JSON
+          </button>
+          <button
+            id="clearAllBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl border border-rose-200 bg-white text-rose-600 text-xs font-medium hover:bg-rose-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="responsesListContainer" class="flex-1 overflow-y-auto p-6 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    /**
+     * Google Apps Script Web App Endpoint
+     */
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwD_rIFneFTmUyUGMUW2wHQTz3UeQ6aEiXrbJyevbBmNsWZziNXn0Fro_ckd7Fi4ul7iw/exec";
+
+    /**
+     * Survey Schema: 6 Sections, 33 Questions
+     * Each question includes its exact Google Apps Script payload key (`sheetKey`).
+     */
+    const SURVEY_SECTIONS = [
+      {
+        id: 'sec1',
+        shortTitle: 'About You',
+        title: 'Section 1: About You',
+        description: 'Tell us a little about yourself and your household.',
+        questions: [
+          {
+            id: 'q1',
+            sheetKey: 'Q1_Name',
+            number: 1,
+            label: 'Full Name',
+            type: 'text',
+            placeholder: 'Enter your full name',
+          },
+          {
+            id: 'q2',
+            sheetKey: 'Q2_Phone',
+            number: 2,
+            label: 'Phone / WhatsApp Number',
+            type: 'tel',
+            helper: 'Optional, for early access or follow-up',
+            placeholder: 'e.g., +91 98765 43210',
+          },
+          {
+            id: 'q3',
+            sheetKey: 'Q3_Email',
+            number: 3,
+            label: 'Email Address',
+            type: 'email',
+            placeholder: 'e.g., name@example.com',
+          },
+          {
+            id: 'q4',
+            sheetKey: 'Q4_Area_Pincode',
+            number: 4,
+            label: 'Area / Locality & Pincode',
+            type: 'text',
+            placeholder: 'e.g., Indiranagar, 560038',
+          },
+          {
+            id: 'q5',
+            sheetKey: 'Q5_Age',
+            number: 5,
+            label: 'Age Group',
+            type: 'radio',
+            options: ['Under 25', '25–34', '35–44', '45–54', '55+'],
+          },
+          {
+            id: 'q6',
+            sheetKey: 'Q6_Household_Size',
+            number: 6,
+            label: 'Household Size',
+            type: 'radio',
+            options: ['Living alone (1)', '2–3 members', '4–5 members', '6+ members'],
+          },
+          {
+            id: 'q7',
+            sheetKey: 'Q7_Primary_Buyer',
+            number: 7,
+            label: 'Who primarily buys groceries/vegetables in your household?',
+            type: 'radio',
+            options: [
+              'Myself',
+              'Spouse / Partner',
+              'Parents',
+              'Shared responsibility',
+              'Domestic help / Cook',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'sec2',
+        shortTitle: 'Schedule',
+        title: 'Section 2: Daily Meal & Delivery Schedule',
+        description: 'Understanding your kitchen routine helps us time deliveries right.',
+        questions: [
+          {
+            id: 'q8',
+            sheetKey: 'Q8_Morning_Prep',
+            number: 8,
+            label: 'What time do you start preparing food in the morning?',
+            type: 'radio',
+            options: ['Before 5:30 AM', '5:30 AM – 6:30 AM', '6:30 AM – 8:00 AM', 'After 8:00 AM'],
+          },
+          {
+            id: 'q9',
+            sheetKey: 'Q9_Dinner_Planning',
+            number: 9,
+            label: "When do you finish dinner and plan the next day's meals?",
+            type: 'text',
+            placeholder: 'e.g., Dinner at 9:00 PM, meal planning at 9:30 PM',
+          },
+          {
+            id: 'q10',
+            sheetKey: 'Q10_Delivery_Slot',
+            number: 10,
+            label: 'What is your preferred delivery time slot for fresh vegetables?',
+            type: 'radio',
+            options: [
+              'Early morning (before 6:00 AM)',
+              'Morning (6:00 AM – 9:00 AM)',
+              'Midday (10:00 AM – 2:00 PM)',
+              'Evening (5:00 PM – 9:00 PM)',
+            ],
+          },
+          {
+            id: 'q11',
+            sheetKey: 'Q11_Night_Before_Order',
+            number: 11,
+            label: 'If you plan meals at night, would you order the night before for an early morning delivery?',
+            type: 'radio',
+            options: [
+              'Yes, definitely',
+              'Maybe, depending on freshness',
+              'No, I prefer ordering the same day',
+            ],
+          },
+          {
+            id: 'q12',
+            sheetKey: 'Q12_Subscription',
+            number: 12,
+            label: 'Would you use a weekly subscription or auto-reorder for staple vegetables?',
+            type: 'radio',
+            options: ['Yes', 'Maybe', 'No'],
+          },
+        ],
+      },
+      {
+        id: 'sec3',
+        shortTitle: 'Buying Habits',
+        title: 'Section 3: Buying Habits & Budget',
+        description: 'Share how often you shop, what you buy, and your typical budget.',
+        questions: [
+          {
+            id: 'q13',
+            sheetKey: 'Q13_Current_Buying',
+            number: 13,
+            label: 'How do you currently prefer to buy vegetables?',
+            type: 'radio',
+            options: [
+              'Online delivery apps',
+              'Local market / street vendors',
+              'Supermarket',
+              'Mix of online and offline',
+            ],
+          },
+          {
+            id: 'q14',
+            sheetKey: 'Q14_Frequency',
+            number: 14,
+            label: 'How often do you buy vegetables?',
+            type: 'radio',
+            options: ['Daily', 'Twice a week', 'Once a week', 'Every 10–15 days'],
+          },
+          {
+            id: 'q15',
+            sheetKey: 'Q15_Spend',
+            number: 15,
+            label: 'How much do you typically spend per vegetable order?',
+            type: 'radio',
+            options: ['Under ₹200', '₹200 – ₹500', '₹500 – ₹1,000', 'Above ₹1,000'],
+          },
+          {
+            id: 'q16',
+            sheetKey: 'Q16_Frequent_Items',
+            number: 16,
+            label: 'Which items do you buy most frequently?',
+            type: 'checkbox',
+            helper: 'Select all that apply',
+            options: [
+              'Everyday staples (onion, tomato, potato)',
+              'Leafy greens (spinach, coriander, curry leaves)',
+              'Seasonal vegetables',
+              'Fresh fruits',
+              'Cut/peeled ready-to-cook vegetables',
+            ],
+          },
+          {
+            id: 'q17',
+            sheetKey: 'Q17_Quantity_Pref',
+            number: 17,
+            label: 'How do you prefer selecting quantities?',
+            type: 'radio',
+            options: ['Fixed packs (250g, 500g, 1kg)', 'Custom weight / piece count'],
+          },
+          {
+            id: 'q18',
+            sheetKey: 'Q18_Bundling',
+            number: 18,
+            label: 'Do you prefer ordering vegetables alone or bundled with other groceries?',
+            type: 'radio',
+            options: [
+              'Vegetables only',
+              'Vegetables + fruits',
+              'All daily groceries (milk, dairy, staples) together',
+            ],
+          },
+          {
+            id: 'q19',
+            sheetKey: 'Q19_Max_Delivery_Fee',
+            number: 19,
+            label: 'What is the maximum delivery fee you are comfortable paying for a ₹200–₹1,000 order?',
+            type: 'radio',
+            options: [
+              '₹0 (Free delivery only)',
+              'Up to ₹15',
+              '₹16 – ₹30',
+              'Above ₹30 if quality and speed are guaranteed',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'sec4',
+        shortTitle: 'Health & Trust',
+        title: 'Section 4: Health, Quality & Trust',
+        description: 'Tell us what matters most to you when it comes to freshness and quality.',
+        questions: [
+          {
+            id: 'q20',
+            sheetKey: 'Q20_Personal_Health',
+            number: 20,
+            label: 'How often do you actively consider your personal health when choosing food?',
+            type: 'radio',
+            options: [
+              'Multiple times a day (every meal)',
+              'Once a day',
+              'A few times a week',
+              'Rarely',
+            ],
+          },
+          {
+            id: 'q21',
+            sheetKey: 'Q21_Family_Health',
+            number: 21,
+            label: "How frequently do you consider your family's health when buying produce?",
+            type: 'radio',
+            options: [
+              'Same as personal health (every meal)',
+              'Daily',
+              'Occasionally',
+              'Not applicable (living alone)',
+            ],
+          },
+          {
+            id: 'q22',
+            sheetKey: 'Q22_Biggest_Concerns',
+            number: 22,
+            label: 'What is your biggest concern when buying vegetables online?',
+            type: 'checkbox',
+            maxSelect: 2,
+            helper: 'Select up to 2 options',
+            options: [
+              'Stale or bruised items',
+              'Inaccurate weights',
+              'High prices compared to local markets',
+              'Delayed deliveries',
+              'Pesticides / lack of transparency on sourcing',
+            ],
+          },
+          {
+            id: 'q23',
+            sheetKey: 'Q23_Organic_Importance',
+            number: 23,
+            label: 'How important is it to know if produce is organic, pesticide-free, or locally sourced?',
+            type: 'scale',
+            min: 1,
+            max: 5,
+            minLabel: '1 = Not important',
+            maxLabel: '5 = Very important',
+          },
+          {
+            id: 'q24',
+            sheetKey: 'Q24_Pay_More_Fresh',
+            number: 24,
+            label: 'Would you pay 10–15% more for guaranteed farm-fresh or chemical-free produce?',
+            type: 'radio',
+            options: ['Yes', 'Only for specific items (e.g., leafy greens)', 'No'],
+          },
+          {
+            id: 'q25',
+            sheetKey: 'Q25_Damaged_Resolution',
+            number: 25,
+            label: 'If you receive damaged or stale items, what resolution do you expect?',
+            type: 'radio',
+            options: [
+              'Instant refund to UPI / bank',
+              'Immediate free replacement',
+              'Free replacement with next order',
+              'In-app wallet credit',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'sec5',
+        shortTitle: 'App & Payments',
+        title: 'Section 5: App Experience & Payments',
+        description: 'Help us design a clean, effortless ordering experience.',
+        questions: [
+          {
+            id: 'q26',
+            sheetKey: 'Q26_UI_Style',
+            number: 26,
+            label: 'Which app interface style do you prefer?',
+            type: 'radio',
+            options: [
+              'Minimalist and clean (fast, clutter-free)',
+              'Feature-rich and detailed (recipes, offers, banners)',
+            ],
+          },
+          {
+            id: 'q27',
+            sheetKey: 'Q27_Payment_Method',
+            number: 27,
+            label: 'Which payment method do you prefer most?',
+            type: 'radio',
+            options: [
+              'UPI (GPay, PhonePe, Paytm)',
+              'In-app wallet recharge',
+              'Cash on Delivery (COD)',
+              'Debit / Credit Card',
+            ],
+          },
+          {
+            id: 'q28',
+            sheetKey: 'Q28_Top_Feature',
+            number: 28,
+            label: 'What is the #1 feature you need in a minimalist vegetable shopping app?',
+            type: 'radio',
+            options: [
+              'One-tap "Buy Again" from past orders',
+              'Fast search & categories',
+              'Scheduled morning delivery',
+              'Quick 2-step UPI checkout',
+            ],
+          },
+          {
+            id: 'q29',
+            sheetKey: 'Q29_Updates_Channel',
+            number: 29,
+            label: 'How do you prefer to receive order and delivery updates?',
+            type: 'radio',
+            options: ['WhatsApp', 'In-app push notifications', 'SMS'],
+          },
+          {
+            id: 'q30',
+            sheetKey: 'Q30_Frustrations',
+            number: 30,
+            label: 'What frustrates you most about existing grocery/vegetable delivery apps?',
+            type: 'textarea',
+            placeholder: 'Share any pain points or frustrations...',
+          },
+          {
+            id: 'q31',
+            sheetKey: 'Q31_Suggestions',
+            number: 31,
+            label: 'Any other suggestions or features you would love to see?',
+            type: 'textarea',
+            placeholder: 'Any ideas or wishes for the ideal vegetable app...',
+          },
+        ],
+      },
+      {
+        id: 'sec6',
+        shortTitle: 'Your Experience',
+        title: 'Section 6: Your Experience (Open-Ended)',
+        description: 'In your own words, tell us about your real-world vegetable shopping experience.',
+        questions: [
+          {
+            id: 'q32',
+            sheetKey: 'Q32_Last_Purchase_Story',
+            number: 32,
+            label: 'Describe the last time you bought vegetables, from deciding what to get to bringing them into your kitchen.',
+            type: 'textarea',
+            placeholder: 'Walk us through what happened in your own words...',
+          },
+          {
+            id: 'q33',
+            sheetKey: 'Q33_Wish_Was_Different',
+            number: 33,
+            label: 'When you think about how you currently get vegetables for your household, what part of the experience do you wish was different?',
+            type: 'textarea',
+            placeholder: 'Share anything you would change about your current routine...',
+          },
+        ],
+      },
+    ];
+
+    const ALL_QUESTIONS = SURVEY_SECTIONS.flatMap((s) => s.questions);
+    const DRAFT_STORAGE_KEY = 'fresh_veg_survey_draft_v3';
+    const RESPONSES_STORAGE_KEY = 'fresh_veg_survey_responses_v3';
+
+    // Application State
+    let currentStep = 0;
+    let showAllSections = false;
+    let formData = {};
+    let skippedMap = {}; // { qId: true }
+    let lastSubmittedRecord = null;
+    let clearAllArmed = false;
+    let isSubmitting = false;
+
+    // DOM Elements
+    const surveyView = document.getElementById('surveyView');
+    const confirmationView = document.getElementById('confirmationView');
+    const sectionsMount = document.getElementById('sectionsMount');
+    const sectionPills = document.getElementById('sectionPills');
+    const progressLabel = document.getElementById('progressLabel');
+    const answeredCountPill = document.getElementById('answeredCountPill');
+    const skippedCountPill = document.getElementById('skippedCountPill');
+    const unansweredCountPill = document.getElementById('unansweredCountPill');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBarAnswered = document.getElementById('progressBarAnswered');
+    const progressBarSkipped = document.getElementById('progressBarSkipped');
+    const toggleViewModeBtn = document.getElementById('toggleViewModeBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const footerSkipSectionBtn = document.getElementById('footerSkipSectionBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitSpinner = document.getElementById('submitSpinner');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const clearDraftBtn = document.getElementById('clearDraftBtn');
+    const surveyForm = document.getElementById('surveyForm');
+    const draftStatusBadge = document.getElementById('draftStatusBadge');
+    const savedCountBadge = document.getElementById('savedCountBadge');
+    const openResponsesBtn = document.getElementById('openResponsesBtn');
+    const responsesModal = document.getElementById('responsesModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const responsesListContainer = document.getElementById('responsesListContainer');
+    const modalCountText = document.getElementById('modalCountText');
+    const exportAllCsvBtn = document.getElementById('exportAllCsvBtn');
+    const exportAllJsonBtn = document.getElementById('exportAllJsonBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    /**
+     * Storage Helpers
+     */
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return { answers: {}, skipped: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          answers: parsed.answers || {},
+          skipped: parsed.skipped || {},
+        };
+      } catch (e) {
+        return { answers: {}, skipped: {} };
+      }
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(
+          DRAFT_STORAGE_KEY,
+          JSON.stringify({ answers: formData, skipped: skippedMap })
+        );
+        draftStatusBadge.textContent = 'Draft auto-saved';
+        draftStatusBadge.classList.remove('hidden');
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function clearDraft() {
+      try {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function loadSavedResponses() {
+      try {
+        const raw = localStorage.getItem(RESPONSES_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveResponsesList(list) {
+      try {
+        localStorage.setItem(RESPONSES_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        showToast('Could not save local backup (storage full).', 'error');
+      }
+      updateSavedCountBadge();
+    }
+
+    function saveResponseRecord(record) {
+      const list = loadSavedResponses();
+      list.unshift(record);
+      saveResponsesList(list);
+    }
+
+    function updateSavedCountBadge() {
+      const count = loadSavedResponses().length;
+      savedCountBadge.textContent = count;
+    }
+
+    /**
+     * Google Sheets Payload Builder & Submission
+     */
+    function buildGoogleSheetsPayload(answersObj, skippedObj) {
+      const payload = {};
+      ALL_QUESTIONS.forEach((q) => {
+        if (skippedObj[q.id]) {
+          payload[q.sheetKey] = q.type === 'checkbox' ? [] : 'Skipped';
+          return;
+        }
+        const val = answersObj[q.id];
+        if (q.type === 'checkbox') {
+          payload[q.sheetKey] = Array.isArray(val) ? val : [];
+        } else {
+          const strVal = val !== undefined && val !== null ? String(val).trim() : '';
+          payload[q.sheetKey] = strVal !== '' ? strVal : 'Skipped';
+        }
+      });
+      return payload;
+    }
+
+    async function sendToGoogleSheet(payload) {
+      try {
+        const response = await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        // Apps Script returns 200 or opaque redirect; treat ok or opaque as success
+        return response.ok || response.type === 'opaque';
+      } catch (err) {
+        // Fallback with no-cors in case of strict browser CORS preflight/redirect handling
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+          return true;
+        } catch (fallbackErr) {
+          console.error('Google Sheets submission failed:', fallbackErr);
+          return false;
+        }
+      }
+    }
+
+    function setSubmitLoadingState(loading) {
+      isSubmitting = loading;
+      submitBtn.disabled = loading;
+      if (loading) {
+        submitSpinner.classList.remove('hidden');
+        submitBtnText.textContent = 'Submitting to Google Sheets...';
+      } else {
+        submitSpinner.classList.add('hidden');
+        submitBtnText.textContent = 'Submit Survey';
+      }
+    }
+
+    /**
+     * Question Status Helpers
+     */
+    function isQuestionAnswered(qId) {
+      if (skippedMap[qId]) return false;
+      const val = formData[qId];
+      if (Array.isArray(val)) return val.length > 0;
+      return val !== undefined && val !== null && String(val).trim() !== '';
+    }
+
+    function getProgressStats(answersObj = formData, skippedObj = skippedMap) {
+      let answered = 0;
+      let skipped = 0;
+      ALL_QUESTIONS.forEach((q) => {
+        if (skippedObj[q.id]) {
+          skipped++;
+        } else {
+          const val = answersObj[q.id];
+          const hasVal = Array.isArray(val)
+            ? val.length > 0
+            : val !== undefined && val !== null && String(val).trim() !== '';
+          if (hasVal) answered++;
+        }
+      });
+      return { answered, skipped, total: ALL_QUESTIONS.length };
+    }
+
+    function updateProgressBar() {
+      const { answered, skipped, total } = getProgressStats();
+      const unanswered = total - answered - skipped;
+      const answeredPct = (answered / total) * 100;
+      const skippedPct = (skipped / total) * 100;
+      const totalPct = Math.round(((answered + skipped) / total) * 100);
+
+      answeredCountPill.textContent = `${answered} Answered`;
+      skippedCountPill.textContent = `${skipped} Skipped`;
+      unansweredCountPill.textContent = `${unanswered} Unanswered`;
+      progressPercent.textContent = `${totalPct}%`;
+      progressBarAnswered.style.width = `${answeredPct}%`;
+      progressBarSkipped.style.width = `${skippedPct}%`;
+    }
+
+    /**
+     * Toast Notification Helper (replaces alert)
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorClasses =
+        type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg transition-all duration-300 translate-y-2 opacity-0 ${colorClasses}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    /**
+     * Toggle Skip State for a Single Question
+     */
+    function setQuestionSkipped(qId, shouldSkip) {
+      if (shouldSkip) {
+        skippedMap[qId] = true;
+        delete formData[qId];
+      } else {
+        delete skippedMap[qId];
+      }
+      saveDraft();
+      applyQuestionSkipVisuals(qId);
+      updateProgressBar();
+      renderSectionPills();
+    }
+
+    function applyQuestionSkipVisuals(qId) {
+      const isSkipped = !!skippedMap[qId];
+      const wrapper = document.getElementById(`field-wrapper-${qId}`);
+      const inputContainer = document.getElementById(`input-container-${qId}`);
+      const skipBtn = document.getElementById(`skip-btn-${qId}`);
+      const skippedBadge = document.getElementById(`skipped-badge-${qId}`);
+
+      if (!wrapper || !inputContainer || !skipBtn || !skippedBadge) return;
+
+      if (isSkipped) {
+        wrapper.classList.add('bg-slate-100/70', 'border-slate-200/80');
+        wrapper.classList.remove('bg-slate-50/40', 'border-slate-100');
+        inputContainer.classList.add('hidden');
+        skippedBadge.classList.remove('hidden');
+        skipBtn.textContent = 'Answer instead';
+        skipBtn.className =
+          'shrink-0 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors';
+      } else {
+        wrapper.classList.remove('bg-slate-100/70', 'border-slate-200/80');
+        wrapper.classList.add('bg-slate-50/40', 'border-slate-100');
+        inputContainer.classList.remove('hidden');
+        skippedBadge.classList.add('hidden');
+        skipBtn.textContent = 'Skip';
+        skipBtn.className =
+          'shrink-0 text-xs font-medium px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors';
+      }
+    }
+
+    /**
+     * Skip All Unanswered Questions in a Section
+     */
+    function skipSection(secIndex, advanceStep = true) {
+      const section = SURVEY_SECTIONS[secIndex];
+      let newlySkipped = 0;
+
+      section.questions.forEach((q) => {
+        if (!isQuestionAnswered(q.id) && !skippedMap[q.id]) {
+          skippedMap[q.id] = true;
+          applyQuestionSkipVisuals(q.id);
+          newlySkipped++;
+        }
+      });
+
+      saveDraft();
+      updateProgressBar();
+      renderSectionPills();
+
+      if (newlySkipped > 0) {
+        showToast(`Skipped ${newlySkipped} unanswered question${newlySkipped === 1 ? '' : 's'} in ${section.shortTitle}.`);
+      } else {
+        showToast(`All questions in ${section.shortTitle} are already answered or skipped.`);
+      }
+
+      if (advanceStep && !showAllSections && secIndex < SURVEY_SECTIONS.length - 1) {
+        currentStep = secIndex + 1;
+        updateViewUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /**
+     * Render All Sections into the DOM
+     */
+    function renderFormSections() {
+      sectionsMount.innerHTML = '';
+
+      SURVEY_SECTIONS.forEach((section, secIndex) => {
+        const sectionEl = document.createElement('section');
+        sectionEl.id = `section-card-${secIndex}`;
+        sectionEl.className =
+          'bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-8 space-y-6 transition-all';
+
+        // Section Header with "Skip this section" button
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'border-b border-slate-100 pb-4 flex flex-wrap items-start justify-between gap-3';
+        headerDiv.innerHTML = `
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-1">
+              Step ${secIndex + 1} of ${SURVEY_SECTIONS.length}
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">${section.title}</h2>
+            <p class="text-sm text-slate-500 mt-1">${section.description}</p>
+          </div>
+        `;
+
+        const skipSecBtn = document.createElement('button');
+        skipSecBtn.type = 'button';
+        skipSecBtn.textContent = 'Skip this section';
+        skipSecBtn.className =
+          'shrink-0 text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors';
+        skipSecBtn.addEventListener('click', () => skipSection(secIndex, true));
+        headerDiv.appendChild(skipSecBtn);
+
+        sectionEl.appendChild(headerDiv);
+
+        // Questions Container
+        const qList = document.createElement('div');
+        qList.className = 'space-y-5';
+
+        section.questions.forEach((q) => {
+          const qWrapper = document.createElement('div');
+          qWrapper.id = `field-wrapper-${q.id}`;
+          qWrapper.className =
+            'p-4 sm:p-5 rounded-xl border border-slate-100 bg-slate-50/40 transition-colors';
+
+          // Question Label Row + Skip Button
+          const labelRow = document.createElement('div');
+          labelRow.className = 'flex items-start justify-between gap-3';
+
+          const labelLeft = document.createElement('div');
+          labelLeft.className = 'flex-1 min-w-0';
+
+          const labelEl = document.createElement('label');
+          labelEl.setAttribute('for', `input-${q.id}`);
+          labelEl.className = 'block text-sm sm:text-[15px] font-medium text-slate-800 leading-snug';
+          labelEl.innerHTML = `<span class="text-emerald-700 font-semibold mr-1.5">${q.number}.</span>${q.label}`;
+          labelLeft.appendChild(labelEl);
+
+          // Skipped Badge (shown when skipped)
+          const skippedBadge = document.createElement('span');
+          skippedBadge.id = `skipped-badge-${q.id}`;
+          skippedBadge.className =
+            'hidden inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600 text-xs font-medium';
+          skippedBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Skipped`;
+          labelLeft.appendChild(skippedBadge);
+
+          labelRow.appendChild(labelLeft);
+
+          // Right Controls: Live Counter (if maxSelect) + Skip Button
+          const rightControls = document.createElement('div');
+          rightControls.className = 'flex items-center gap-2 shrink-0';
+
+          if (q.type === 'checkbox' && q.maxSelect) {
+            const currentCount = Array.isArray(formData[q.id]) ? formData[q.id].length : 0;
+            const counterEl = document.createElement('span');
+            counterEl.id = `counter-${q.id}`;
+            counterEl.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+              currentCount === q.maxSelect
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-slate-200/70 text-slate-600'
+            }`;
+            counterEl.textContent = `${currentCount}/${q.maxSelect} selected`;
+            rightControls.appendChild(counterEl);
+          }
+
+          const skipBtn = document.createElement('button');
+          skipBtn.type = 'button';
+          skipBtn.id = `skip-btn-${q.id}`;
+          skipBtn.textContent = 'Skip';
+          skipBtn.setAttribute('aria-label', `Skip question ${q.number}`);
+          skipBtn.className =
+            'shrink-0 text-xs font-medium px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors';
+          skipBtn.addEventListener('click', () => {
+            const currentlySkipped = !!skippedMap[q.id];
+            setQuestionSkipped(q.id, !currentlySkipped);
+          });
+          rightControls.appendChild(skipBtn);
+
+          labelRow.appendChild(rightControls);
+          qWrapper.appendChild(labelRow);
+
+          // Input Container (collapsed when skipped)
+          const inputContainer = document.createElement('div');
+          inputContainer.id = `input-container-${q.id}`;
+          inputContainer.className = 'mt-3';
+
+          if (q.helper) {
+            const helperEl = document.createElement('p');
+            helperEl.className = 'text-xs text-slate-500 mb-2.5';
+            helperEl.textContent = q.helper;
+            inputContainer.appendChild(helperEl);
+          }
+
+          if (q.type === 'text' || q.type === 'tel' || q.type === 'email') {
+            const input = document.createElement('input');
+            input.type = q.type;
+            input.id = `input-${q.id}`;
+            input.name = q.id;
+            input.value = formData[q.id] || '';
+            input.placeholder = q.placeholder || '';
+            input.className =
+              'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all';
+            input.addEventListener('input', (e) => {
+              formData[q.id] = e.target.value;
+              saveDraft();
+              updateProgressBar();
+              renderSectionPills();
+            });
+            inputContainer.appendChild(input);
+          } else if (q.type === 'textarea') {
+            const textarea = document.createElement('textarea');
+            textarea.id = `input-${q.id}`;
+            textarea.name = q.id;
+            textarea.rows = 3;
+            textarea.value = formData[q.id] || '';
+            textarea.placeholder = q.placeholder || '';
+            textarea.className =
+              'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all resize-y';
+            textarea.addEventListener('input', (e) => {
+              formData[q.id] = e.target.value;
+              saveDraft();
+              updateProgressBar();
+              renderSectionPills();
+            });
+            inputContainer.appendChild(textarea);
+          } else if (q.type === 'radio') {
+            const group = document.createElement('div');
+            group.className = 'space-y-2';
+            q.options.forEach((opt, optIdx) => {
+              const isChecked = formData[q.id] === opt;
+              const optLabel = document.createElement('label');
+              optLabel.className = `flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none ${
+                isChecked
+                  ? 'border-emerald-500 bg-emerald-50/70 text-emerald-950 shadow-xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/30'
+              }`;
+
+              const radio = document.createElement('input');
+              radio.type = 'radio';
+              radio.name = q.id;
+              radio.id = `input-${q.id}-${optIdx}`;
+              radio.value = opt;
+              radio.checked = isChecked;
+              radio.className = 'w-4 h-4 accent-emerald-600 shrink-0';
+
+              radio.addEventListener('change', () => {
+                formData[q.id] = opt;
+                saveDraft();
+                updateProgressBar();
+                renderSectionPills();
+                group.querySelectorAll('label').forEach((lbl) => {
+                  const inp = lbl.querySelector('input');
+                  if (inp.checked) {
+                    lbl.className =
+                      'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none border-emerald-500 bg-emerald-50/70 text-emerald-950 shadow-xs';
+                  } else {
+                    lbl.className =
+                      'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/30';
+                  }
+                });
+              });
+
+              const span = document.createElement('span');
+              span.className = 'text-sm leading-snug';
+              span.textContent = opt;
+
+              optLabel.appendChild(radio);
+              optLabel.appendChild(span);
+              group.appendChild(optLabel);
+            });
+            inputContainer.appendChild(group);
+          } else if (q.type === 'checkbox') {
+            const group = document.createElement('div');
+            group.className = 'space-y-2';
+            const selectedArr = Array.isArray(formData[q.id]) ? formData[q.id] : [];
+
+            const updateCheckboxUI = () => {
+              const current = Array.isArray(formData[q.id]) ? formData[q.id] : [];
+              const atMax = q.maxSelect && current.length >= q.maxSelect;
+
+              if (q.maxSelect) {
+                const counterEl = document.getElementById(`counter-${q.id}`);
+                if (counterEl) {
+                  counterEl.textContent = `${current.length}/${q.maxSelect} selected`;
+                  counterEl.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                    current.length === q.maxSelect
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-slate-200/70 text-slate-600'
+                  }`;
+                }
+              }
+
+              group.querySelectorAll('label').forEach((lbl) => {
+                const inp = lbl.querySelector('input');
+                if (inp.checked) {
+                  inp.disabled = false;
+                  lbl.className =
+                    'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none border-emerald-500 bg-emerald-50/70 text-emerald-950 shadow-xs';
+                } else if (atMax) {
+                  inp.disabled = true;
+                  lbl.className =
+                    'flex items-center gap-3 p-3 rounded-xl border transition-all select-none border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed opacity-60';
+                } else {
+                  inp.disabled = false;
+                  lbl.className =
+                    'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/30';
+                }
+              });
+            };
+
+            q.options.forEach((opt, optIdx) => {
+              const isChecked = selectedArr.includes(opt);
+              const optLabel = document.createElement('label');
+              const checkbox = document.createElement('input');
+              checkbox.type = 'checkbox';
+              checkbox.name = q.id;
+              checkbox.id = `input-${q.id}-${optIdx}`;
+              checkbox.value = opt;
+              checkbox.checked = isChecked;
+              checkbox.className = 'w-4 h-4 rounded accent-emerald-600 shrink-0';
+
+              checkbox.addEventListener('change', () => {
+                let current = Array.isArray(formData[q.id]) ? [...formData[q.id]] : [];
+                if (checkbox.checked) {
+                  if (q.maxSelect && current.length >= q.maxSelect) {
+                    checkbox.checked = false;
+                    return;
+                  }
+                  if (!current.includes(opt)) current.push(opt);
+                } else {
+                  current = current.filter((item) => item !== opt);
+                }
+                formData[q.id] = current;
+                saveDraft();
+                updateProgressBar();
+                renderSectionPills();
+                updateCheckboxUI();
+              });
+
+              const span = document.createElement('span');
+              span.className = 'text-sm leading-snug';
+              span.textContent = opt;
+
+              optLabel.appendChild(checkbox);
+              optLabel.appendChild(span);
+              group.appendChild(optLabel);
+            });
+
+            inputContainer.appendChild(group);
+            setTimeout(updateCheckboxUI, 0);
+          } else if (q.type === 'scale') {
+            const scaleWrap = document.createElement('div');
+            scaleWrap.className = 'space-y-2.5';
+
+            const btnRow = document.createElement('div');
+            btnRow.className = 'grid grid-cols-5 gap-2 sm:gap-3';
+
+            const renderScaleButtons = () => {
+              btnRow.innerHTML = '';
+              for (let val = q.min; val <= q.max; val++) {
+                const isSelected = String(formData[q.id]) === String(val);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = val;
+                btn.className = `py-3 rounded-xl font-semibold text-sm sm:text-base border transition-all ${
+                  isSelected
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-[1.02]'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40'
+                }`;
+                btn.addEventListener('click', () => {
+                  formData[q.id] = String(val);
+                  saveDraft();
+                  updateProgressBar();
+                  renderSectionPills();
+                  renderScaleButtons();
+                });
+                btnRow.appendChild(btn);
+              }
+            };
+            renderScaleButtons();
+
+            const labelsRow = document.createElement('div');
+            labelsRow.className = 'flex items-center justify-between text-xs text-slate-500 px-0.5';
+            labelsRow.innerHTML = `<span>${q.minLabel}</span><span>${q.maxLabel}</span>`;
+
+            scaleWrap.appendChild(btnRow);
+            scaleWrap.appendChild(labelsRow);
+            inputContainer.appendChild(scaleWrap);
+          }
+
+          qWrapper.appendChild(inputContainer);
+          qList.appendChild(qWrapper);
+        });
+
+        sectionEl.appendChild(qList);
+        sectionsMount.appendChild(sectionEl);
+      });
+
+      // Apply saved skipped visuals
+      ALL_QUESTIONS.forEach((q) => {
+        if (skippedMap[q.id]) applyQuestionSkipVisuals(q.id);
+      });
+    }
+
+    /**
+     * Stepper & View Mode UI Updates (Completely Free Navigation)
+     */
+    function renderSectionPills() {
+      sectionPills.innerHTML = '';
+      SURVEY_SECTIONS.forEach((sec, idx) => {
+        const isActive = !showAllSections && idx === currentStep;
+        const answeredCount = sec.questions.filter((q) => isQuestionAnswered(q.id)).length;
+        const skippedCount = sec.questions.filter((q) => !!skippedMap[q.id]).length;
+        const totalInSec = sec.questions.length;
+
+        const allSkipped = skippedCount === totalInSec;
+        const allCompleted = answeredCount + skippedCount === totalInSec && answeredCount > 0;
+        const isPartial = answeredCount + skippedCount > 0 && answeredCount + skippedCount < totalInSec;
+
+        let statusDot = '';
+        if (!isActive) {
+          if (allCompleted) {
+            statusDot = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Completed"></span>';
+          } else if (allSkipped) {
+            statusDot = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400" title="Skipped"></span>';
+          } else if (isPartial) {
+            statusDot = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400" title="In progress"></span>';
+          }
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+          isActive
+            ? 'bg-emerald-600 text-white shadow-xs'
+            : allCompleted
+            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+            : allSkipped
+            ? 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200/70'
+            : isPartial
+            ? 'bg-amber-50/70 text-amber-800 border border-amber-200 hover:bg-amber-100/70'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+        }`;
+        btn.innerHTML = `${statusDot}<span class="font-semibold">${idx + 1}.</span> ${sec.shortTitle}`;
+
+        btn.addEventListener('click', () => {
+          if (showAllSections) {
+            const target = document.getElementById(`section-card-${idx}`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+          currentStep = idx;
+          updateViewUI();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        sectionPills.appendChild(btn);
+      });
+    }
+
+    function updateViewUI() {
+      const total = SURVEY_SECTIONS.length;
+
+      SURVEY_SECTIONS.forEach((_, idx) => {
+        const card = document.getElementById(`section-card-${idx}`);
+        if (!card) return;
+        if (showAllSections || idx === currentStep) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      if (showAllSections) {
+        progressLabel.textContent = `Viewing All ${total} Sections`;
+        toggleViewModeBtn.textContent = 'Step-by-Step';
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        footerSkipSectionBtn.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+      } else {
+        progressLabel.textContent = `Section ${currentStep + 1} of ${total}: ${SURVEY_SECTIONS[currentStep].shortTitle}`;
+        toggleViewModeBtn.textContent = 'All Sections';
+        prevBtn.classList.remove('hidden');
+        prevBtn.disabled = currentStep === 0;
+        footerSkipSectionBtn.classList.remove('hidden');
+
+        if (currentStep === total - 1) {
+          nextBtn.classList.add('hidden');
+          submitBtn.classList.remove('hidden');
+        } else {
+          nextBtn.classList.remove('hidden');
+          submitBtn.classList.add('hidden');
+        }
+      }
+
+      updateProgressBar();
+      renderSectionPills();
+    }
+
+    /**
+     * Formatting & Export Helpers (RFC-4180 CSV, JSON, Plain Text Summary)
+     */
+    function getRecordedAnswerText(record, qId) {
+      if (record.skipped && record.skipped[qId]) return 'Skipped';
+      const val = record.answers ? record.answers[qId] : '';
+      if (Array.isArray(val)) return val.length ? val.join('; ') : 'Skipped';
+      if (val === undefined || val === null || String(val).trim() === '') return 'Skipped';
+      return String(val).trim();
+    }
+
+    function buildPlainTextSummary(record) {
+      const stats = getProgressStats(record.answers || {}, record.skipped || {});
+      const lines = [
+        'FRESH VEGETABLE SHOPPING & DELIVERY SURVEY',
+        `Submitted: ${new Date(record.submittedAt).toLocaleString()}`,
+        `Google Sheets Sync: ${record.syncedToSheet ? 'Synced' : 'Local Backup Only'}`,
+        `Stats: ${stats.answered} Answered | ${stats.skipped} Skipped`,
+        '==================================================',
+      ];
+      SURVEY_SECTIONS.forEach((sec) => {
+        lines.push('', sec.title.toUpperCase());
+        sec.questions.forEach((q) => {
+          lines.push(`${q.number}. ${q.label}`);
+          lines.push(`   Answer: ${getRecordedAnswerText(record, q.id)}`);
+        });
+      });
+      return lines.join('\n');
+    }
+
+    function buildExportableRecord(record) {
+      return {
+        id: record.id,
+        submittedAt: record.submittedAt,
+        syncedToSheet: !!record.syncedToSheet,
+        stats: getProgressStats(record.answers || {}, record.skipped || {}),
+        payload: buildGoogleSheetsPayload(record.answers || {}, record.skipped || {}),
+      };
+    }
+
+    function escapeCsvField(value) {
+      const str = value === undefined || value === null ? '' : String(value);
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function buildCsvContent(records) {
+      const headers = [
+        'Response ID',
+        'Submitted At',
+        'Synced To Google Sheets',
+        'Answered Count',
+        'Skipped Count',
+        ...ALL_QUESTIONS.map((q) => q.sheetKey),
+      ];
+      const rows = [headers.map(escapeCsvField).join(',')];
+
+      records.forEach((rec) => {
+        const stats = getProgressStats(rec.answers || {}, rec.skipped || {});
+        const row = [
+          rec.id,
+          new Date(rec.submittedAt).toISOString(),
+          rec.syncedToSheet ? 'Yes' : 'No',
+          stats.answered,
+          stats.skipped,
+          ...ALL_QUESTIONS.map((q) => getRecordedAnswerText(rec, q.id)),
+        ];
+        rows.push(row.map(escapeCsvField).join(','));
+      });
+
+      return '\uFEFF' + rows.join('\r\n');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied to clipboard!');
+      } catch (err) {
+        showToast('Failed to copy summary.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /**
+     * Confirmation Screen Rendering
+     */
+    function showConfirmationScreen(record) {
+      lastSubmittedRecord = record;
+      surveyView.classList.add('hidden');
+      confirmationView.classList.remove('hidden');
+
+      document.getElementById('summaryTimestamp').textContent =
+        'Submitted ' + new Date(record.submittedAt).toLocaleString();
+
+      // Google Sheets Sync Badge
+      const syncContainer = document.getElementById('syncStatusContainer');
+      if (record.syncedToSheet) {
+        syncContainer.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Synced to Google Sheets &amp; Saved Locally
+          </span>
+        `;
+      } else {
+        syncContainer.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Saved Locally (Could not reach Google Sheets)
+          </span>
+        `;
+      }
+
+      const stats = getProgressStats(record.answers || {}, record.skipped || {});
+      document.getElementById('summaryStatsRow').innerHTML = `
+        <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">${stats.answered} Answered</span>
+        <span class="px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold">${stats.skipped} Skipped</span>
+        <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-500 text-xs font-medium">${stats.total} Total Questions</span>
+      `;
+
+      const summaryContent = document.getElementById('summaryContent');
+      summaryContent.innerHTML = '';
+
+      SURVEY_SECTIONS.forEach((sec) => {
+        const secBlock = document.createElement('div');
+        secBlock.className = 'space-y-3';
+
+        const secHeading = document.createElement('h4');
+        secHeading.className =
+          'text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg inline-block';
+        secHeading.textContent = sec.title;
+        secBlock.appendChild(secHeading);
+
+        const dl = document.createElement('dl');
+        dl.className = 'divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden';
+
+        sec.questions.forEach((q) => {
+          const isSkipped = record.skipped && record.skipped[q.id];
+          const valText = getRecordedAnswerText(record, q.id);
+
+          const item = document.createElement('div');
+          item.className =
+            'px-4 py-3 bg-white flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4';
+          item.innerHTML = `
+            <dt class="text-xs sm:text-sm text-slate-500 sm:w-1/2">${q.number}. ${q.label}</dt>
+            <dd class="text-sm sm:w-1/2 sm:text-right break-words">
+              ${
+                isSkipped || valText === 'Skipped'
+                  ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-xs font-medium">Skipped</span>'
+                  : `<span class="font-medium text-slate-900">${valText}</span>`
+              }
+            </dd>
+          `;
+          dl.appendChild(item);
+        });
+
+        secBlock.appendChild(dl);
+        summaryContent.appendChild(secBlock);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Saved Responses Modal Rendering
+     */
+    function renderSavedResponsesModal() {
+      const list = loadSavedResponses();
+      modalCountText.textContent = `${list.length} response${list.length === 1 ? '' : 's'} collected`;
+      exportAllCsvBtn.disabled = list.length === 0;
+      exportAllJsonBtn.disabled = list.length === 0;
+      clearAllBtn.disabled = list.length === 0;
+
+      clearAllArmed = false;
+      clearAllBtn.textContent = 'Clear All';
+
+      if (list.length === 0) {
+        responsesListContainer.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <svg class="w-10 h-10 mx-auto mb-3 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+            </svg>
+            <p class="text-sm font-medium text-slate-500">No responses saved yet</p>
+            <p class="text-xs mt-1">Completed surveys will appear here automatically.</p>
+          </div>
+        `;
+        return;
+      }
+
+      responsesListContainer.innerHTML = '';
+      list.forEach((rec) => {
+        const stats = getProgressStats(rec.answers || {}, rec.skipped || {});
+        const name = rec.skipped && rec.skipped.q1 ? 'Skipped Name' : rec.answers.q1 || 'Anonymous';
+        const area = rec.skipped && rec.skipped.q4 ? 'Skipped Area' : rec.answers.q4 || '—';
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white transition-colors';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h4 class="font-semibold text-slate-900 text-sm truncate">${name}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">${area} &bull; ${new Date(rec.submittedAt).toLocaleString()}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-view-id="${rec.id}" class="text-xs font-medium text-emerald-700 hover:text-emerald-800 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition-colors">
+                View
+              </button>
+              <button type="button" data-delete-id="${rec.id}" class="text-xs font-medium text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 transition-colors" title="Delete response">
+                Delete
+              </button>
+            </div>
+          </div>
+          <div class="mt-2.5 flex flex-wrap gap-2 text-[11px]">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">${stats.answered} Answered</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-600 font-medium">${stats.skipped} Skipped</span>
+            <span class="px-2 py-0.5 rounded-md ${
+              rec.syncedToSheet ? 'bg-teal-50 text-teal-700' : 'bg-amber-50 text-amber-700'
+            } font-medium">${rec.syncedToSheet ? 'Synced to Sheets' : 'Local Only'}</span>
+          </div>
+        `;
+
+        card.querySelector(`[data-view-id="${rec.id}"]`).addEventListener('click', () => {
+          closeModal();
+          showConfirmationScreen(rec);
+        });
+
+        card.querySelector(`[data-delete-id="${rec.id}"]`).addEventListener('click', () => {
+          const updated = loadSavedResponses().filter((item) => item.id !== rec.id);
+          saveResponsesList(updated);
+          renderSavedResponsesModal();
+          showToast('Response deleted.');
+        });
+
+        responsesListContainer.appendChild(card);
+      });
+    }
+
+    function openModal() {
+      renderSavedResponsesModal();
+      responsesModal.classList.remove('hidden');
+      responsesModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      responsesModal.classList.add('hidden');
+      responsesModal.classList.remove('flex');
+    }
+
+    /**
+     * Event Listeners
+     */
+    toggleViewModeBtn.addEventListener('click', () => {
+      showAllSections = !showAllSections;
+      updateViewUI();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentStep > 0) {
+        currentStep--;
+        updateViewUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    footerSkipSectionBtn.addEventListener('click', () => {
+      skipSection(currentStep, true);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < SURVEY_SECTIONS.length - 1) {
+        currentStep++;
+        updateViewUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    clearDraftBtn.addEventListener('click', () => {
+      formData = {};
+      skippedMap = {};
+      clearDraft();
+      currentStep = 0;
+      renderFormSections();
+      updateViewUI();
+      showToast('Draft cleared.');
+    });
+
+    surveyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      setSubmitLoadingState(true);
+
+      // Mark any explicitly skipped OR left-blank question as "Skipped"
+      const finalSkipped = { ...skippedMap };
+      ALL_QUESTIONS.forEach((q) => {
+        if (!isQuestionAnswered(q.id)) {
+          finalSkipped[q.id] = true;
+        }
+      });
+
+      const payload = buildGoogleSheetsPayload(formData, finalSkipped);
+      const syncedToSheet = await sendToGoogleSheet(payload);
+
+      const record = {
+        id: 'RESP-' + Date.now().toString(36).toUpperCase(),
+        submittedAt: new Date().toISOString(),
+        syncedToSheet,
+        answers: { ...formData },
+        skipped: finalSkipped,
+      };
+
+      saveResponseRecord(record);
+      clearDraft();
+      formData = {};
+      skippedMap = {};
+      setSubmitLoadingState(false);
+
+      showConfirmationScreen(record);
+      if (syncedToSheet) {
+        showToast('Survey submitted & synced to Google Sheets!');
+      } else {
+        showToast('Saved locally. Could not reach Google Sheets.', 'error');
+      }
+    });
+
+    // Confirmation Screen Buttons
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      if (!lastSubmittedRecord) return;
+      copyTextToClipboard(buildPlainTextSummary(lastSubmittedRecord));
+    });
+
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      if (!lastSubmittedRecord) return;
+      triggerDownload(
+        JSON.stringify(buildExportableRecord(lastSubmittedRecord), null, 2),
+        `vegetable-survey-${lastSubmittedRecord.id}.json`,
+        'application/json'
+      );
+    });
+
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      if (!lastSubmittedRecord) return;
+      triggerDownload(
+        buildCsvContent([lastSubmittedRecord]),
+        `vegetable-survey-${lastSubmittedRecord.id}.csv`,
+        'text/csv;charset=utf-8;'
+      );
+    });
+
+    document.getElementById('submitAnotherBtn').addEventListener('click', () => {
+      formData = {};
+      skippedMap = {};
+      currentStep = 0;
+      confirmationView.classList.add('hidden');
+      surveyView.classList.remove('hidden');
+      renderFormSections();
+      updateViewUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Modal Listeners
+    openResponsesBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    responsesModal.addEventListener('click', (e) => {
+      if (e.target === responsesModal) closeModal();
+    });
+
+    exportAllCsvBtn.addEventListener('click', () => {
+      const list = loadSavedResponses();
+      if (!list.length) return;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      triggerDownload(
+        buildCsvContent(list),
+        `fresh-vegetable-survey-responses-${dateStr}.csv`,
+        'text/csv;charset=utf-8;'
+      );
+      showToast(`Exported ${list.length} response(s) to CSV.`);
+    });
+
+    exportAllJsonBtn.addEventListener('click', () => {
+      const list = loadSavedResponses();
+      if (!list.length) return;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const exportData = list.map(buildExportableRecord);
+      triggerDownload(
+        JSON.stringify(exportData, null, 2),
+        `fresh-vegetable-survey-responses-${dateStr}.json`,
+        'application/json'
+      );
+      showToast(`Exported ${list.length} response(s) to JSON.`);
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      if (!clearAllArmed) {
+        clearAllArmed = true;
+        clearAllBtn.textContent = 'Click again to confirm';
+        return;
+      }
+      saveResponsesList([]);
+      renderSavedResponsesModal();
+      showToast('All saved responses cleared.');
+    });
+
+    /**
+     * Initialize App
+     */
+    function init() {
+      const draft = loadDraft();
+      formData = draft.answers;
+      skippedMap = draft.skipped;
+      updateSavedCountBadge();
+      renderFormSections();
+      updateViewUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>
