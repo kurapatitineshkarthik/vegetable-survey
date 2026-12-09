@@ -701,7 +701,7 @@
     let currentStep = 0;
     let showAllSections = false;
     let formData = {};
-    let skippedMap = {}; // { qId: true }
+    let skippedMap = {};
     let lastSubmittedRecord = null;
     let clearAllArmed = false;
     let isSubmitting = false;
@@ -810,12 +810,12 @@
       const payload = {};
       ALL_QUESTIONS.forEach((q) => {
         if (skippedObj[q.id]) {
-          payload[q.sheetKey] = q.type === 'checkbox' ? [] : 'Skipped';
+          payload[q.sheetKey] = 'Skipped';
           return;
         }
         const val = answersObj[q.id];
         if (q.type === 'checkbox') {
-          payload[q.sheetKey] = Array.isArray(val) ? val : [];
+          payload[q.sheetKey] = Array.isArray(val) && val.length > 0 ? val : 'Skipped';
         } else {
           const strVal = val !== undefined && val !== null ? String(val).trim() : '';
           payload[q.sheetKey] = strVal !== '' ? strVal : 'Skipped';
@@ -831,10 +831,9 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload),
         });
-        // Apps Script returns 200 or opaque redirect; treat ok or opaque as success
         return response.ok || response.type === 'opaque';
       } catch (err) {
-        // Fallback with no-cors in case of strict browser CORS preflight/redirect handling
+        // Fallback with no-cors for strict browser CORS redirect handling
         try {
           await fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
